@@ -1,0 +1,10 @@
+# Titles of security fixes that Google merged into its release branches. The base of the build must have each of them: one per
+# line, matched as a part of a commit's first line in the history of WEBRTC_COMMIT. `webrtc_watch.py check` fails otherwise.
+# Add a line whenever `webrtc_watch.py merges` shows a new one on a branch we build from.
+Harden payload capacity and reduction checks in RTP packetizers
+Ensure stopped transceivers do not hold a channel
+Keep transceiver MID in sync with its channel
+Avoid reusing released decoders after SetDecoders()
+Keep unchanged video decoders across SetDecoders()
+Fail EncodeFec when packets are passed radically out of order
+Reject corrupted frames in the VP8 video decoder

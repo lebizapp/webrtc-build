@@ -1,0 +1,11 @@
+# Our commits on top of Google's WEBRTC_COMMIT, oldest first, up to FORK_COMMIT (versions.env): "<sha> <subject>".
+# verify-source.sh compares this list with the fork before every build and in CI. A new pin adds or replaces lines here, so its
+# reviewer sees which commits change; the code is at https://github.com/lebizapp/webrtc/compare/<WEBRTC_COMMIT>...<FORK_COMMIT>.
+# Print it from a clone of the fork: git log --reverse --format='%H %s' <WEBRTC_COMMIT>..<FORK_COMMIT>
+# The first line is always LiveKit's files, unmodified (cryptor-files.sha256).
+d21b15ad37fc89dca7918df317f6a148bbb77cc2 Add the frame cryptor and simulcast encoder from webrtc-sdk/webrtc
+898391dc3b18f08281054640a909a194c508c62d Add a build target for the frame crypto transformer
+2017f75b5de926f3d917c2af592be9f8d7aaf9cb Build RTCFrameCryptor into the Objective-C SDK
+e268afc37bffbeac24396185fb4388b95ec780e2 Add the RASL picture types to H265::NaluType
+314325a89522525bf77278abaf6dbb9bf9c541b5 Build RTCVideoEncoderSimulcast into the Objective-C SDK
+e94952cdf4fc2215229ebe54e71949ea1fae4980 Port the frame crypto transformer to the M159 frame transformer API
