@@ -1,0 +1,39 @@
+name: check
+
+# The tests of the scripts, and whether the pinned source is what it says. Builds nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2  # the commit before this change too: it has the older pin
+      - name: ShellCheck
+        run: shellcheck -x ./*.sh
+      - name: Tests of the scripts
+        run: python3 -m unittest
+      - name: The pinned source is Google's release plus our commits
+        run: ./verify-source.sh --ci
+      - name: What the new pin changes in the source
+        run: |
+          git rev-parse --verify --quiet 'HEAD^1^{commit}'
+          if git cat-file -e HEAD^1:versions.env; then
+            git show HEAD^1:versions.env > "$RUNNER_TEMP/old-versions.env"
+            ./pin-diff.sh "$RUNNER_TEMP/old-versions.env"
+          else
+            echo "There was no pin before this change."
+          fi
