@@ -33,6 +33,11 @@ tar -C "$OUT/dsyms" -cJf "$OUT/WebRTC-dSYMs.tar.xz" ios-device ios-simulator
 sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
 uuid() { dwarfdump --uuid "$DIST/$1/WebRTC.dSYM" | awk '{print $2}'; }
 toolchain() { sed -n 's/^toolchain=//p' "$DIST/$1/slice.env"; }
+# Before the lock is written: a command that fails inside `echo "..."` would only leave an empty value.
+zip_sha256="$(sha256 "$OUT/WebRTC.xcframework.zip")"
+dsyms_sha256="$(sha256 "$OUT/WebRTC-dSYMs.tar.xz")"
+uuid_device="$(uuid device)"
+uuid_simulator="$(uuid simulator)"
 {
   echo "# Written by assemble.sh: what this binary was built from."
   echo "kind = own-build"
@@ -52,11 +57,11 @@ toolchain() { sed -n 's/^toolchain=//p' "$DIST/$1/slice.env"; }
   echo "built_by = ${GITHUB_RUN_ID:+https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}"
   echo "zip_url = PENDING"
   echo "zip_bytes = $(stat -f %z "$OUT/WebRTC.xcframework.zip")"
-  echo "zip_sha256 = $(sha256 "$OUT/WebRTC.xcframework.zip")"
+  echo "zip_sha256 = $zip_sha256"
   echo "dsyms_url = PENDING"
-  echo "dsyms_sha256 = $(sha256 "$OUT/WebRTC-dSYMs.tar.xz")"
-  echo "dsym_uuid_device = $(uuid device)"
-  echo "dsym_uuid_simulator = $(uuid simulator)"
+  echo "dsyms_sha256 = $dsyms_sha256"
+  echo "dsym_uuid_device = $uuid_device"
+  echo "dsym_uuid_simulator = $uuid_simulator"
 } > "$OUT/webrtc.lock"
 (cd "$OUT" && shasum -a 256 WebRTC.xcframework.zip WebRTC-dSYMs.tar.xz webrtc.lock > SHA256SUMS)
 cat "$OUT/webrtc.lock" "$OUT/SHA256SUMS"

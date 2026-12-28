@@ -21,7 +21,7 @@ disk "$MIN_GB_COMPILE" "the compile"
 echo "== $SLICE (arm64), $JOBS jobs, $(($(sysctl -n hw.memsize) / 1073741824)) GB RAM"
 gn gen "$OUT" --args="$(printf '%s ' "${COMMON_ARGS[@]}") target_environment=\"$SLICE\" target_cpu=\"arm64\""
 # siso keeps compiler errors in siso_output, not on the console; -k 0 collects all of them in one run.
-autoninja -C "$OUT" -j "$JOBS" -k 0 sdk:framework_objc || {
+autoninja -C "$OUT" -j "$JOBS" -k 0 framework_objc || {
   echo "== compiler errors"
   grep -aE -A6 'error:|fatal error|undefined symbol|ld64.lld' "$OUT/siso_output" | cut -c1-400 | head -150
   exit 1

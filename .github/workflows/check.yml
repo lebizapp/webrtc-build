@@ -30,5 +30,10 @@ jobs:
         run: ./verify-source.sh --ci
       - name: What the new pin changes in the source
         run: |
-          git show HEAD^1:versions.env > "$RUNNER_TEMP/old-versions.env"
-          ./pin-diff.sh "$RUNNER_TEMP/old-versions.env"
+          git rev-parse --verify --quiet 'HEAD^1^{commit}'
+          if git cat-file -e HEAD^1:versions.env; then
+            git show HEAD^1:versions.env > "$RUNNER_TEMP/old-versions.env"
+            ./pin-diff.sh "$RUNNER_TEMP/old-versions.env"
+          else
+            echo "There was no pin before this change."
+          fi

@@ -40,7 +40,8 @@ for slice in ios-arm64 ios-arm64-simulator; do
   compare "imported symbols" "$TMP/old.imported" "$TMP/new.imported"
   compare "linked libraries" "$TMP/old.libraries" "$TMP/new.libraries"
   compare "platform, minimum iOS, SDK" "$TMP/old.versions" "$TMP/new.versions"
-  old="$(stat -f %z "$OLD/$slice/WebRTC.framework/WebRTC")" new="$(stat -f %z "$NEW/$slice/WebRTC.framework/WebRTC")"
-  echo "size: $old -> $new bytes ($(awk "BEGIN {printf \"%+.2f\", ($new - $old) * 100 / $old}") %)"
+  old="$(stat -f %z "$OLD/$slice/WebRTC.framework/WebRTC")"
+  new="$(stat -f %z "$NEW/$slice/WebRTC.framework/WebRTC")"
+  awk -v old="$old" -v new="$new" 'BEGIN {printf "size: %d -> %d bytes (%+.2f %%)\n", old, new, (new - old) * 100 / old}'
   paste -d' ' "$TMP/old.segments" "$TMP/new.segments" | awk '{print "    " $1, $2, "->", $4}'
 done

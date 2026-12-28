@@ -14,7 +14,7 @@ binary="$1/WebRTC"
 # Captured first: `nm | grep -q` under pipefail can fail on SIGPIPE.
 exported="$(nm -gU "$binary")"
 imported="$(nm -u "$binary")"
-texts="$(strings -a "$binary")"
+texts="$(strings - "$binary")" # "-": the whole file, not only its string sections
 for class in RTCFrameCryptor RTCFrameCryptorKeyProvider RTCVideoEncoderSimulcast RTCVideoEncoderH264; do
   grep -q "_OBJC_CLASS_\\\$_$class\$" <<< "$exported" || fail "the class $class is missing"
 done
