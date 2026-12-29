@@ -23,6 +23,10 @@ done
 
 xcodebuild -create-xcframework -framework "$DIST/device/WebRTC.framework" -framework "$DIST/simulator/WebRTC.framework" \
   -output "$OUT/WebRTC.xcframework"
+# Once more on what is shipped, not only on what was compiled.
+for framework in "$OUT"/WebRTC.xcframework/*/WebRTC.framework; do
+  "$HERE/audit-framework.sh" "$framework"
+done
 cp "$DIST/device/LICENSE" "$HERE/NOTICE" "$HERE/LICENSE-APACHE-2.0" "$OUT/WebRTC.xcframework/"
 cmp "$DIST/device/THIRD-PARTY-LICENSES.md" "$DIST/simulator/THIRD-PARTY-LICENSES.md" # one list for both slices
 cp "$DIST/device/THIRD-PARTY-LICENSES.md" "$OUT/WebRTC.xcframework/"
