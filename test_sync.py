@@ -98,7 +98,7 @@ class SyncTests(ForkFixture):
         self.assertEqual([line.split(" before ")[1].split(" (")[0] for line in lines], ["the sync", "the hooks"])
 
     def test_too_little_disk_stops_before_any_download(self):
-        self.assert_stopped_before_any_download("Too little free disk", self.sync(FREE_GB="17"))
+        self.assert_stopped_before_any_download("Too little free disk", self.sync(FREE_GB="19"))
 
     def test_another_xcode_stops_before_any_download(self):
         self.assert_stopped_before_any_download("needs Xcode build", self.sync(FOUND_XCODE="27A1"))

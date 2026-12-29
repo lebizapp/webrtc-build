@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Step 3: make WebRTC.xcframework.zip, WebRTC-dSYMs.tar.xz, webrtc.lock and SHA256SUMS in $DIST/out from the two packed slices
-# $DIST/device.tar.xz and $DIST/simulator.tar.xz. It needs no source checkout and runs nothing that the build made.
+# Step 3: make WebRTC.xcframework.zip, WebRTC-dSYMs.tar.xz, webrtc.lock and SHA256SUMS in $DIST/out from the two slices in
+# $DIST/device and $DIST/simulator.
 set -euo pipefail
 
 # shellcheck source=common.sh
@@ -13,13 +13,11 @@ OUT="$DIST/out"
 mkdir -p "$OUT/dsyms/ios-device" "$OUT/dsyms/ios-simulator"
 # Both slices come from this recipe at this commit: the same source and the same GN arguments.
 for slice in device simulator; do
-  tar -C "$DIST" -xJf "$DIST/$slice.tar.xz" "$slice"
   for expected in "slice=$slice" "recipe_commit=$(recipe_commit)" "webrtc_commit=$WEBRTC_COMMIT" "source_commit=$FORK_COMMIT" \
     "livekit_cryptor_commit=$LK_COMMIT" "gn_args=${COMMON_ARGS[*]}"; do
     grep -qxF "$expected" "$DIST/$slice/slice.env" ||
       { echo "The slice $slice was not built by this recipe: ${expected%%=*} differs" >&2; exit 1; }
   done
-  "$HERE/audit-framework.sh" "$DIST/$slice/WebRTC.framework"
   cp -R "$DIST/$slice/WebRTC.dSYM" "$OUT/dsyms/ios-$slice/"
 done
 

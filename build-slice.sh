@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Step 2: build WebRTC.framework for one slice and pack it with its dSYM into $DIST/<slice>.tar.xz.
+# Step 2: build WebRTC.framework for one slice and put it with its dSYM, its licenses and what it was built from into
+# $DIST/<slice>. Both slices use the same checkout, one after the other.
 #   build-slice.sh device | simulator
 set -euo pipefail
 
@@ -36,6 +37,7 @@ FRAMEWORK="$OUT/WebRTC.framework"
 cp "$HERE/PrivacyInfo.xcprivacy" "$FRAMEWORK/PrivacyInfo.xcprivacy"
 
 STAGE="$DIST/$SLICE"
+[ ! -e "$STAGE" ] || { echo "$STAGE exists; a slice is built once per folder." >&2; exit 1; }
 mkdir -p "$STAGE"
 cp -R "$FRAMEWORK" "$OUT/WebRTC.dSYM" LICENSE "$STAGE/"
 cp "$OUT/licenses/THIRD-PARTY-LICENSES.md" "$STAGE/"
@@ -48,5 +50,4 @@ cp "$OUT/licenses/THIRD-PARTY-LICENSES.md" "$STAGE/"
   echo "gn_args=${COMMON_ARGS[*]}"
   echo "toolchain=$TOOLCHAIN"
 } > "$STAGE/slice.env"
-tar -C "$DIST" -cJf "$DIST/$SLICE.tar.xz" "$SLICE"
-shasum -a 256 "$DIST/$SLICE.tar.xz"
+echo "slice ready: $STAGE"

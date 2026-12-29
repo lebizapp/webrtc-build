@@ -18,45 +18,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  slice:
-    name: build (${{ matrix.slice }})
+  # One job for both slices and the assembly, because GitHub is often short of macOS runners: a job that gets none within 15
+  # minutes is cancelled, and three such jobs would need three runners for one build.
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 180
-    permissions:
-      contents: read
-    strategy:
-      matrix:
-        slice: [device, simulator]
-    env:
-      SLICE: ${{ matrix.slice }}
-    outputs:
-      # Each slice sets only its own output, so the two jobs do not overwrite each other.
-      device_sha256: ${{ steps.hash.outputs.device_sha256 }}
-      simulator_sha256: ${{ steps.hash.outputs.simulator_sha256 }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Sync the source
-        run: ./sync.sh
-      - name: Build the slice
-        run: ./build-slice.sh "$SLICE"
-      - name: SHA-256 of the slice
-        id: hash
-        run: echo "${SLICE}_sha256=$(shasum -a 256 "$HOME/webrtc-work/dist/$SLICE.tar.xz" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: slice-${{ matrix.slice }}
-          path: ~/webrtc-work/dist/${{ matrix.slice }}.tar.xz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-
-  assemble:
-    needs: slice
-    runs-on: xcode-27
-    timeout-minutes: 45
     permissions:
       contents: read
     outputs:
@@ -65,18 +32,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          pattern: slice-*
-          merge-multiple: true
-          path: ~/webrtc-work/dist
-      - name: The slices are the ones that the build jobs made
-        env:
-          DEVICE: ${{ needs.slice.outputs.device_sha256 }}
-          SIMULATOR: ${{ needs.slice.outputs.simulator_sha256 }}
-        run: |
-          cd "$HOME/webrtc-work/dist"
-          printf '%s  %s\n' "$DEVICE" device.tar.xz "$SIMULATOR" simulator.tar.xz | shasum -a 256 --strict -c -
+      - name: Sync the source
+        run: ./sync.sh
+      - name: Build the device slice
+        run: ./build-slice.sh device
+      - name: Build the simulator slice
+        run: ./build-slice.sh simulator
       - name: Assemble the framework
         run: ./assemble.sh
       - name: SHA-256 of the result
@@ -106,9 +67,9 @@ jobs:
           retention-days: 30
 
   # The only job that can sign. It has no checkout, runs nothing that the build made or that this repository contains, and
-  # signs the files only if they are the ones that the assemble job named.
+  # signs the files only if they are the ones that the build job named.
   sign:
-    needs: assemble
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -120,9 +81,9 @@ jobs:
           pattern: WebRTC*
           merge-multiple: true
           path: result
-      - name: The files are the ones that the assemble job made
+      - name: The files are the ones that the build job made
         env:
-          SUMS: ${{ needs.assemble.outputs.sums }}
+          SUMS: ${{ needs.build.outputs.sums }}
         run: |
           printf '%s\n' "$SUMS" > SHA256SUMS
           [ "$(wc -l < SHA256SUMS)" -eq 3 ]
