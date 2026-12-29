@@ -13,15 +13,15 @@ tools and the Xcode build. `verify-source.sh` refuses a source that is anything 
 | Step | Script | Output |
 |---|---|---|
 | 1 | `sync.sh` | the source and its dependencies in a fresh folder (`WEBRTC_WORK`, default `~/webrtc-work`) |
-| 2 | `build-slice.sh device`, `build-slice.sh simulator` | one packed framework with its debug symbols |
+| 2 | `build-slice.sh device`, `build-slice.sh simulator` | one framework each, with its debug symbols, from the same checkout |
 | 3 | `assemble.sh` | `WebRTC.xcframework.zip`, `WebRTC-dSYMs.tar.xz`, `webrtc.lock` (what it was built from), `SHA256SUMS` |
 
 Each script prints the free disk and stops below the limits of `versions.env`. `audit-framework.sh` fails a framework that lacks the
 frame cryptor, the simulcast encoder or VideoToolbox, that contains a software H.264 encoder, or that needs a newer iOS.
 
 ## Checking a binary
-The `build` workflow runs only by hand and only on `main`. Its last job, which has no checkout and runs no code of the build, signs the
-SHA-256 of the three files. For a file from a run of commit `<commit>` of this repository:
+The `build` workflow runs only by hand and only on `main`. One job builds; the other one, which has no checkout and runs no code of the
+build, signs the SHA-256 of the three files. For a file from a run of commit `<commit>` of this repository:
 
 ```bash
 gh attestation verify WebRTC.xcframework.zip --repo lebizapp/webrtc-build \
