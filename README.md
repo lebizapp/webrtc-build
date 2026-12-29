@@ -29,10 +29,12 @@ gh attestation verify WebRTC.xcframework.zip --repo lebizapp/webrtc-build \
   --signer-digest <commit> --source-digest <commit> --source-ref refs/heads/main --deny-self-hosted-runners
 ```
 
-This proves which recipe made the file and where it ran. The recipe names the source; read it at that commit. It does not prove that
-the build tools behaved, and the build is not reproducible bit for bit.
+This proves which recipe made the file and where it ran. The recipe names the source; read it at that commit.
 
-`compare-xcframework.sh <old> <new>` prints how two frameworks differ: headers, exported and imported symbols, sizes.
+**Building it again gives the same code.** With the same pins and the same Xcode build, two builds on different machines differed only in
+the UUID that the linker gives every build, in the simulator's ad hoc signature over it, and in the macOS build number in `Info.plist`
+(measured on 2026-12-29). So anybody can check a binary by building it: `compare-xcframework.sh <theirs> <yours>` prints how two
+frameworks differ and says whether the code is the same. The zip files never have the same checksum.
 
 ## GN arguments (`common.sh`)
 | Argument | Why |
