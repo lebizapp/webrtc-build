@@ -16,8 +16,7 @@ use_xcode
 cd "$WORK"
 git clone --quiet --no-checkout "$DEPOT_TOOLS_URL" depot_tools
 git -C depot_tools checkout --quiet --detach "$DEPOT_TOOLS_COMMIT"
-# With the self-update off, a fresh depot_tools has no python and ninja of its own yet. This gets them without an update.
-./depot_tools/ensure_bootstrap
+bootstrap_depot_tools "$WORK/depot_tools"
 
 # No history: only the files of the pinned commits.
 cat > .gclient <<GCLIENT
@@ -35,6 +34,6 @@ gclient runhooks
 rm -rf src/resources
 mv resources-away src/resources
 
-# The copy of depot_tools inside the checkout needs its own python too; gn and siso call it.
-(cd src/third_party/depot_tools && [ -f python3_bin_reldir.txt ] || ./ensure_bootstrap)
+# gn and siso call the copy inside the checkout.
+bootstrap_depot_tools "$SRC/third_party/depot_tools"
 echo "checkout: $(du -sk src | awk '{printf "%.1f", $1 / 1048576}') GB at $FORK_COMMIT ($FORK_BRANCH)"
