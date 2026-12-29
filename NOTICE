@@ -1,5 +1,6 @@
-WebRTC.xcframework is built from WebRTC, Copyright (c) 2011, The WebRTC project authors (LICENSE, a BSD license), and contains
-files from https://github.com/webrtc-sdk/webrtc under the Apache License, Version 2.0 (LICENSE-APACHE-2.0):
+WebRTC.xcframework is built from WebRTC, Copyright (c) 2011, The WebRTC project authors (LICENSE, a BSD license), and the libraries
+of THIRD-PARTY-LICENSES.md. It contains files from https://github.com/webrtc-sdk/webrtc under the Apache License, Version 2.0
+(LICENSE-APACHE-2.0):
 
 - The frame cryptor: api/crypto/frame_crypto_transformer.{h,cc} and RTCFrameCryptor*.{h,mm} in sdk/objc/api/peerconnection.
   Copyright 2022 LiveKit.

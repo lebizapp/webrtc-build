@@ -36,6 +36,9 @@ cp "$HERE/PrivacyInfo.xcprivacy" "$FRAMEWORK/PrivacyInfo.xcprivacy"
 STAGE="$DIST/$SLICE"
 mkdir -p "$STAGE"
 cp -R "$FRAMEWORK" "$OUT/WebRTC.dSYM" LICENSE "$STAGE/"
+# LICENSE.md: every library that GN links into this framework, with its license. Google's script fails for one it does not know.
+python3 tools_webrtc/libs/generate_licenses.py --target //sdk:framework_objc "$STAGE" "$OUT"
+echo "licenses: $(sed -n 's/^# //p' "$STAGE/LICENSE.md" | tr '\n' ' ')"
 {
   echo "slice=$SLICE"
   echo "recipe_commit=$(recipe_commit)"
