@@ -72,6 +72,16 @@ recipe_commit() {
   fi
 }
 
+# A fresh copy of depot_tools has no python of its own yet, and with the self-update off nothing else gets it. Google's script
+# works only from inside the folder: from outside it prints an error, does nothing and still ends with 0. So check the result.
+bootstrap_depot_tools() { # folder
+  [ -f "$1/python3_bin_reldir.txt" ] || (cd "$1" && ./ensure_bootstrap)
+  [ -f "$1/python3_bin_reldir.txt" ] || {
+    echo "The tools in $1 did not get their own python." >&2
+    return 1
+  }
+}
+
 # An empty clone. It fetches the contents of a file only when a command reads it, so it stays at a few MB.
 partial_clone() { # folder url
   git init --quiet "$1"
