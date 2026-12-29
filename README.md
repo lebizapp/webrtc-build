@@ -55,4 +55,5 @@ between the old and the new source, with a warning for files that need a crypto 
 3. `./verify-source.sh --ci`
 
 ## Licenses
-The scripts: BSD 3-Clause (`LICENSE`). The framework: see `NOTICE`.
+The scripts: BSD 3-Clause (`LICENSE`). The framework: `NOTICE`, and `THIRD-PARTY-LICENSES.md` inside it, which WebRTC's own
+`generate_licenses.py` writes from what GN links. An app that ships the framework has to show both.
