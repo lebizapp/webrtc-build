@@ -22,7 +22,15 @@ else
   mkdir -p src/resources && touch src/resources/left-by-a-hook
 fi
 """
-BOOTSTRAP = "#!/bin/bash\necho \"bootstrap in $PWD\" >> \"$SEEN\"\ntouch python3_bin_reldir.txt\n"
+# Google's script looks for its files relative to its own folder after it has entered it: called by a relative path from
+# elsewhere it finds nothing, prints an error and still ends with 0.
+BOOTSTRAP = """#!/bin/bash
+case "$0" in ./ensure_bootstrap | /*) ;; *) echo "No such file or directory" >&2; exit 0 ;; esac
+[ -z "$BROKEN_BOOTSTRAP" ] || exit 0
+cd "$(dirname "$0")"
+echo "bootstrap in $PWD" >> "$SEEN"
+touch python3_bin_reldir.txt
+"""
 TOOLS = {
     "df": 'echo "Filesystem 1G-blocks Used Available"; echo "/dev/disk1 200 100 $FREE_GB"',
     "xcodebuild": 'echo "Xcode 27.2"; echo "Build version $FOUND_XCODE"',
@@ -65,7 +73,17 @@ class SyncTests(ForkFixture):
         self.assertEqual(self.git(self.src, "rev-parse", "HEAD"), self.ours)
         seen = self.seen.read_text()
         self.assertIn(f"gclient sync --no-history --nohooks -D --force --reset --revision src@{self.ours}", seen)
-        self.assertIn(f"bootstrap in {self.src / 'third_party/depot_tools'}", seen)
+
+    def test_both_copies_of_the_tools_get_their_python(self):
+        self.assertEqual(self.sync().returncode, 0)
+        for folder in (self.work / "depot_tools", self.src / "third_party/depot_tools"):
+            self.assertTrue((folder / "python3_bin_reldir.txt").exists(), folder)
+
+    def test_tools_that_did_not_get_their_python_stop_before_the_source_is_downloaded(self):
+        result = self.sync(BROKEN_BOOTSTRAP="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("did not get their own python", result.stderr)
+        self.assertFalse(self.src.exists())
 
     def test_the_hooks_do_not_see_the_list_of_test_videos_and_the_checkout_gets_it_back(self):
         self.assertEqual(self.sync().returncode, 0)
