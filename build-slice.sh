@@ -20,6 +20,8 @@ cd "$SRC"
 disk "$MIN_GB_COMPILE" "the compile"
 echo "== $SLICE (arm64), $JOBS jobs, $(($(sysctl -n hw.memsize) / 1073741824)) GB RAM"
 gn gen "$OUT" --args="$(printf '%s ' "${COMMON_ARGS[@]}") target_environment=\"$SLICE\" target_cpu=\"arm64\""
+# Before the compile, because it needs only what GN knows: a library without a known license ends the job here.
+"$HERE/licenses.sh" "$OUT"
 # siso keeps compiler errors in siso_output, not on the console; -k 0 collects all of them in one run.
 autoninja -C "$OUT" -j "$JOBS" -k 0 framework_objc || {
   echo "== compiler errors"
@@ -36,9 +38,7 @@ cp "$HERE/PrivacyInfo.xcprivacy" "$FRAMEWORK/PrivacyInfo.xcprivacy"
 STAGE="$DIST/$SLICE"
 mkdir -p "$STAGE"
 cp -R "$FRAMEWORK" "$OUT/WebRTC.dSYM" LICENSE "$STAGE/"
-# LICENSE.md: every library that GN links into this framework, with its license. Google's script fails for one it does not know.
-python3 tools_webrtc/libs/generate_licenses.py --target //sdk:framework_objc "$STAGE" "$OUT"
-echo "licenses: $(sed -n 's/^# //p' "$STAGE/LICENSE.md" | tr '\n' ' ')"
+cp "$OUT/licenses/THIRD-PARTY-LICENSES.md" "$STAGE/"
 {
   echo "slice=$SLICE"
   echo "recipe_commit=$(recipe_commit)"

@@ -26,12 +26,8 @@ done
 xcodebuild -create-xcframework -framework "$DIST/device/WebRTC.framework" -framework "$DIST/simulator/WebRTC.framework" \
   -output "$OUT/WebRTC.xcframework"
 cp "$DIST/device/LICENSE" "$HERE/NOTICE" "$HERE/LICENSE-APACHE-2.0" "$OUT/WebRTC.xcframework/"
-# One list for both slices. The names below are in every build of ours: a list without them is not complete.
-cmp "$DIST/device/LICENSE.md" "$DIST/simulator/LICENSE.md"
-for library in abseil-cpp boringssl libsrtp libvpx libyuv opus; do
-  grep -qx "# $library" "$DIST/device/LICENSE.md" || { echo "The licenses lack $library." >&2; exit 1; }
-done
-cp "$DIST/device/LICENSE.md" "$OUT/WebRTC.xcframework/THIRD-PARTY-LICENSES.md"
+cmp "$DIST/device/THIRD-PARTY-LICENSES.md" "$DIST/simulator/THIRD-PARTY-LICENSES.md" # one list for both slices
+cp "$DIST/device/THIRD-PARTY-LICENSES.md" "$OUT/WebRTC.xcframework/"
 (cd "$OUT" && ditto -c -k --sequesterRsrc --keepParent WebRTC.xcframework WebRTC.xcframework.zip)
 # The debug symbols are several times larger than the binary, so they are not in the zip that every app build downloads.
 tar -C "$OUT/dsyms" -cJf "$OUT/WebRTC-dSYMs.tar.xz" ios-device ios-simulator
